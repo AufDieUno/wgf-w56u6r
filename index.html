@@ -5,19 +5,41 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0d1a35">
+  <meta name="apple-mobile-web-app-title" content="WG-Finder">
   <title>WG-Finder</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
   <style>
     body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0d1a35; color: #f4f6fb;
-           font: 15px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; text-align: center; padding: 24px; }
-    h1 { font-family: Cambria, Georgia, serif; font-size: 26px; margin: 0 0 8px; }
-    p { color: #a8b4cd; margin: 0; max-width: 34ch; }
-    a { color: #d6b46a; }
+           font: 15px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; text-align: center; padding: 24px; box-sizing: border-box; }
+    main { max-width: 340px; }
+    img { width: 72px; height: 72px; border-radius: 16px; }
+    h1 { font-family: Cambria, Georgia, serif; font-size: 26px; margin: 12px 0 8px; }
+    p { color: #a8b4cd; margin: 0; }
+    ol { text-align: left; color: #f4f6fb; padding-left: 22px; margin: 16px 0; }
+    li { margin: 6px 0; }
+    b { color: #d6b46a; }
+    a.btn { display: inline-block; margin-top: 8px; padding: 12px 20px; border-radius: 10px; background: #d6b46a;
+            color: #0d1a35; font-weight: 700; text-decoration: none; }
+    [hidden] { display: none; }
   </style>
 </head>
 <body>
   <main>
+    <img src="icon-192.png" alt="">
     <h1>WG-Finder</h1>
     <p id="msg">Verbinde …</p>
+    <section id="install" hidden>
+      <p>So legst du den WG-Finder als App-Symbol auf den Startbildschirm:</p>
+      <ol>
+        <li><b>iPhone (Safari):</b> unten auf „Teilen“ tippen, dann „Zum Home-Bildschirm“.</li>
+        <li><b>Android (Chrome):</b> oben rechts auf ⋮ tippen, dann „Zum Startbildschirm hinzufügen“.</li>
+      </ol>
+      <p>Das Symbol öffnet immer diesen festen Link und meldet dich automatisch an.</p>
+      <a class="btn" href="./">Fertig – zum WG-Finder</a>
+    </section>
   </main>
   <script>
     // Nach dem Login schickt der WG-Finder ein Geräte-Token im #-Teil hierher. Es wird auf diesem
@@ -25,21 +47,29 @@
     const KEY = "wgf-token";
     const h = new URLSearchParams(location.hash.slice(1));
     if (h.get("save")) localStorage.setItem(KEY, h.get("save"));
-    if (location.hash) history.replaceState(null, "", location.pathname);
+    const install = new URLSearchParams(location.search).has("install");
+    // Adresse aufräumen: so speichert "Zum Startbildschirm" den festen Link ohne Zusätze
+    if (location.hash || location.search) history.replaceState(null, "", location.pathname);
     const token = localStorage.getItem(KEY);
 
-    // Die aktuelle Adresse steht in target.json; der PC aktualisiert sie bei jedem Tunnel-Start.
-    // Der Zeitstempel umgeht den Zwischenspeicher, damit immer die neueste Adresse kommt.
-    fetch("target.json?t=" + Date.now(), { cache: "no-store" })
-      .then((r) => r.json())
-      .then((t) => {
-        if (!t.url || !/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(t.url)) throw new Error();
-        location.replace(token ? t.url + "/auth#t=" + encodeURIComponent(token) : t.url);
-      })
-      .catch(() => {
-        document.getElementById("msg").textContent =
-          "Der WG-Finder ist gerade nicht erreichbar. Ist der PC an? In ein paar Minuten nochmal versuchen.";
-      });
+    if (install) {
+      // Anleitung zeigen statt weiterleiten, damit das Symbol für diese Seite angelegt wird
+      document.getElementById("msg").hidden = true;
+      document.getElementById("install").hidden = false;
+    } else {
+      // Die aktuelle Adresse steht in target.json; der PC aktualisiert sie bei jedem Tunnel-Start.
+      // Der Zeitstempel umgeht den Zwischenspeicher, damit immer die neueste Adresse kommt.
+      fetch("target.json?t=" + Date.now(), { cache: "no-store" })
+        .then((r) => r.json())
+        .then((t) => {
+          if (!t.url || !/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(t.url)) throw new Error();
+          location.replace(token ? t.url + "/auth#t=" + encodeURIComponent(token) : t.url);
+        })
+        .catch(() => {
+          document.getElementById("msg").textContent =
+            "Der WG-Finder ist gerade nicht erreichbar. Ist der PC an? In ein paar Minuten nochmal versuchen.";
+        });
+    }
   </script>
 </body>
 </html>
