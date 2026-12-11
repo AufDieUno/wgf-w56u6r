@@ -20,13 +20,21 @@
     <p id="msg">Verbinde …</p>
   </main>
   <script>
+    // Nach dem Login schickt der WG-Finder ein Geräte-Token im #-Teil hierher. Es wird auf diesem
+    // Handy gespeichert (nur unter diesem festen Link), damit die Anmeldung einen PC-Neustart übersteht.
+    const KEY = "wgf-token";
+    const h = new URLSearchParams(location.hash.slice(1));
+    if (h.get("save")) localStorage.setItem(KEY, h.get("save"));
+    if (location.hash) history.replaceState(null, "", location.pathname);
+    const token = localStorage.getItem(KEY);
+
     // Die aktuelle Adresse steht in target.json; der PC aktualisiert sie bei jedem Tunnel-Start.
     // Der Zeitstempel umgeht den Zwischenspeicher, damit immer die neueste Adresse kommt.
     fetch("target.json?t=" + Date.now(), { cache: "no-store" })
       .then((r) => r.json())
       .then((t) => {
-        if (t.url && /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(t.url)) location.replace(t.url);
-        else throw new Error();
+        if (!t.url || !/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(t.url)) throw new Error();
+        location.replace(token ? t.url + "/auth#t=" + encodeURIComponent(token) : t.url);
       })
       .catch(() => {
         document.getElementById("msg").textContent =
