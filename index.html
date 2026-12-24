@@ -62,12 +62,12 @@
       fetch("target.json?t=" + Date.now(), { cache: "no-store" })
         .then((r) => r.json())
         .then((t) => {
-          if (!t.url || !/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(t.url)) throw new Error();
+          if (!t.url || !/^https:\/\/[a-z0-9-]+\.(trycloudflare\.com|[a-z0-9-]+\.workers\.dev)$/.test(t.url)) throw new Error();
           location.replace(token ? t.url + "/auth#t=" + encodeURIComponent(token) : t.url);
         })
         .catch(() => {
           document.getElementById("msg").textContent =
-            "Der WG-Finder ist gerade nicht erreichbar. Ist der PC an? In ein paar Minuten nochmal versuchen.";
+            "Der WG-Finder ist gerade nicht erreichbar. In ein paar Minuten nochmal versuchen.";
         });
     }
   </script>
